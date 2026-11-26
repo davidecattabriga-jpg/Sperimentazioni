@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlante Storico dei Materiali e dei Veleni</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 1100px;
+  }
+  
+  /* Barra superiore con Selettore Lingua */
+  .top-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+  .lang-switcher {
+    display: flex;
+    gap: 6px;
+    background: #1e293b;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .lang-btn:hover {
+    color: #f8fafc;
+  }
+  .lang-btn.active {
+    background: #38bdf8;
+    color: #0f172a;
+  }
+
+  header {
+    margin-bottom: 25px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 26px;
+    color: #38bdf8;
+  }
+  header p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  
+  /* Filtri Categoria */
+  .timeline-filters {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #38bdf8;
+    font-weight: 600;
+  }
+
+  /* Layout principale */
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    .atlas-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Lista Composti */
+  .compound-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 560px;
+    overflow-y: auto;
+    padding-right: 5px;
+  }
+  .compound-item {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .compound-item:hover, .compound-item.active {
+    border-color: #38bdf8;
+    background: #253348;
+  }
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .compound-info h3 {
+    margin: 0 0 3px 0;
+    font-size: 14px;
+    color: #f1f5f9;
+  }
+  .compound-info span {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  /* Pannello Dettaglio */
+  .inspector {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .insp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 15px;
+  }
+  .insp-title h2 {
+    margin: 0 0 8px 0;
+    font-size: 21px;
+    color: #f8fafc;
+  }
+  .insp-formula {
+    font-family: monospace;
+    color: #38bdf8;
+    font-size: 14px;
+    background: #0f172a;
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .epoch-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #334155;
+    padding: 5px 12px;
+    border-radius: 12px;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .insp-section {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #cbd5e1;
+  }
+  .insp-section strong {
+    color: #38bdf8;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .insp-section p {
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="it">IT</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="fr">FR</button>
+    </div>
+  </div>
+
+  <header>
+    <h1 id="uiTitle">Atlante Storico dei Materiali e dei Veleni</h1>
+    <p id="uiSubtitle">Dall'alchimia dei pigmenti agli infusi letali che hanno segnato i grandi snodi della storia.</p>
+  </header>
+
+  <div class="timeline-filters" id="filters">
+    <button class="filter-btn active" data-filter="all" id="filterAll">Tutti i composti</button>
+    <button class="filter-btn" data-filter="veleno" id="filterPoison">Veleni & Tossine</button>
+    <button class="filter-btn" data-filter="pigmento" id="filterPigment">Pigmenti & Materiali</button>
+  </div>
+
+  <div class="atlas-grid">
+    <div class="compound-list" id="compoundList"></div>
+
+    <div class="inspector" id="inspector">
+      <div class="insp-header">
+        <div class="insp-title">
+          <h2 id="detName">-</h2>
+          <div class="insp-formula" id="detFormula">-</div>
+        </div>
+        <div class="epoch-tag" id="detEpoch">-</div>
+      </div>
+      <div class="insp-section">
+        <strong id="lblSynthesis">Origine & Sintesi Storica:</strong>
+        <p id="detSynthesis">-</p>
+      </div>
+      <div class="insp-section">
+        <strong id="lblStory">Aneddoto Storico & Mistero:</strong>
+        <p id="detStory">-</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dizionari dell'interfaccia utente
+const uiStrings = {
+  it: {
+    pageTitle: "Atlante Storico dei Materiali e dei Veleni",
+    title: "Atlante Storico dei Materiali e dei Veleni",
+    subtitle: "Dall'alchimia dei pigmenti agli infusi letali che hanno segnato i grandi snodi della storia.",
+    filterAll: "Tutti i composti",
+    filterPoison: "Veleni & Tossine",
+    filterPigment: "Pigmenti & Materiali",
+    lblSynthesis: "Origine & Sintesi Storica:",
+    lblStory: "Aneddoto Storico & Mistero:"
+  },
+  en: {
+    pageTitle: "Historical Atlas of Materials and Poisons",
+    title: "Historical Atlas of Materials and Poisons",
+    subtitle: "From the alchemy of pigments to the lethal brews that shaped the turning points of history.",
+    filterAll: "All compounds",
+    filterPoison: "Poisons & Toxins",
+    filterPigment: "Pigments & Materials",
+    lblSynthesis: "Origin & Historical Synthesis:",
+    lblStory: "Historical Anecdote & Mystery:"
+  },
+  fr: {
+    pageTitle: "Atlas Historique des Matériaux et des Poisons",
+    title: "Atlas Historique des Matériaux et des Poisons",
+    subtitle: "De l'alchimie des pigments aux décoctions mortelles qui ont marqué les grands tournants de l'histoire.",
+    filterAll: "Tous les composés",
+    filterPoison: "Poisons & Toxines",
+    filterPigment: "Pigments & Matériaux",
+    lblSynthesis: "Origine & Synthèse Historique :",
+    lblStory: "Anecdote Historique & Mystère :"
+  }
+};
+
+// Database trilingue dei composti
+const database = [
+  {
+    id: 1,
+    category: "veleno",
+    color: "#64748b",
+    it: {
+      name: "Triossido di Arsenico (Polvere di Successione)",
+      formula: "As₂O₃ — Anidride arseniosa",
+      categoryLabel: "Veleno Storico",
+      synthesis: "Ottenuto storicamente come sottoprodotto della torrefazione dei minerali solfurei contenenti arsenico. Si presenta come una polvere bianca, inodore e insapore, facilmente solubile nei liquidi caldi.",
+      story: "Soprannominata la 'polvere di successione' durante il Rinascimento per la sua efficacia nelle lotte dinastiche tra le corti europee (rese celebri dai Borgia). Era quasi impossibile da diagnosticare all'epoca, poiché i sintomi dell'avvelenamento simulavano perfettamente il colera o la gastroenterite grave."
+    },
+    en: {
+      name: "Arsenic Trioxide (Inheritance Powder)",
+      formula: "As₂O₃ — Arsenious oxide",
+      categoryLabel: "Historical Poison",
+      synthesis: "Historically obtained as a by-product of roasting arsenic-bearing sulfide ores. It appears as a white, odorless, and tasteless powder, easily dissolved in warm liquids.",
+      story: "Nicknamed 'inheritance powder' during the Renaissance for its ruthless efficiency in dynastic power struggles across European courts (made infamous by the Borgias). It was virtually undetectable at the time, as acute poisoning symptoms closely mimicked cholera or severe gastroenteritis."
+    },
+    fr: {
+      name: "Trioxyde d'Arsenic (Poudre de Succession)",
+      formula: "As₂O₃ — Anhydride arsénieux",
+      categoryLabel: "Poison Historique",
+      synthesis: "Obtenu historiquement comme sous-produit du grillage des minerais sulfurés contenant de l'arsenic. Il se présente sous forme d'une poudre blanche, inodore et insipide, facilement soluble dans les liquides chauds.",
+      story: "Surnommé la « poudre de succession » à la Renaissance en raison de son efficacité redoutable dans les luttes dynastiques des cours européennes (rendues célèbres par les Borgia). Il était presque indécelable à l'époque, car les symptômes imitaient parfaitement le choléra ou une gastro-entérite aiguë."
+    }
+  },
+  {
+    id: 2,
+    category: "pigmento",
+    color: "#E34234",
+    it: {
+      name: "Cinabro (Rosso Vermiglio)",
+      formula: "HgS — Solfuro di mercurio(II)",
+      categoryLabel: "Pigmento & Minerale",
+      synthesis: "Estratto come minerale rosso scarlatto oppure sintetizzato per via secca dagli alchimisti medievali tramite sublimazione di mercurio liquido e zolfo in vasi di terracotta sigillati.",
+      story: "Usato fin dall'antichità per manoscritti miniati e affreschi (come nelle ville di Pompei). Tuttavia, la macinazione della polvere e i vapori di mercurio causarono per secoli gravissime intossicazioni neurologiche tra i minatori romani e i maestri artigiani."
+    },
+    en: {
+      name: "Cinnabar (Vermilion Red)",
+      formula: "HgS — Mercury(II) sulfide",
+      categoryLabel: "Pigment & Mineral",
+      synthesis: "Mined as a bright scarlet mineral or synthesized via dry sublimation of liquid mercury and sulfur in sealed clay vessels by medieval alchemists.",
+      story: "Prized since antiquity for illuminated manuscripts and frescoes (such as those in Pompeii). However, grinding the toxic dust and inhaling mercury vapors caused severe neurological poisoning among Roman miners and Renaissance painters for centuries."
+    },
+    fr: {
+      name: "Cinabre (Rouge Vermillon)",
+      formula: "HgS — Sulfure de mercure(II)",
+      categoryLabel: "Pigment & Minéral",
+      synthesis: "Extrait sous forme de minerai rouge écarlate ou synthétisé par voie sèche par les alchimistes médiévaux par sublimation de mercure liquide et de soufre dans des vases en terre cuite scellés.",
+      story: "Utilisé dès l'Antiquité pour les manuscrits enluminés et les fresques (comme à Pompéi). Toutefois, le broyage de la poudre et les vapeurs de mercure ont provoqué pendant des siècles de graves intoxications neurologiques chez les mineurs romains et les artisans."
+    }
+  },
+  {
+    id: 3,
+    category: "veleno",
+    color: "#22c55e",
+    it: {
+      name: "Coniina (Il veleno della Cicuta)",
+      formula: "C₈H₁₇N — Alcaloide della Conium maculatum",
+      categoryLabel: "Tossina Botanica",
+      synthesis: "Estratto storicamente spremendo e macerando i semi verdi e le foglie della cicuta maggiore, secondo la preparazione codificata dai magistrati dell'antica Atene.",
+      story: "Il veleno di Stato dell'antica Grecia, noto per l'esecuzione di Socrate nel 399 a.C. Agisce bloccando progressivamente le giunzioni neuromuscolari partendo dagli arti inferiori fino ai muscoli respiratori, lasciando lucida la mente del condannato fino all'ultimo istante."
+    },
+    en: {
+      name: "Coniine (Poison Hemlock)",
+      formula: "C₈H₁₇N — Alkaloid of Conium maculatum",
+      categoryLabel: "Botanical Toxin",
+      synthesis: "Historically extracted by crushing and steeping the unripe seeds and leaves of poison hemlock, following the standardized preparation used by Athenian executioners.",
+      story: "The official state poison of ancient Greece, famously used in the execution of Socrates in 399 BC. It acts by progressively blocking neuromuscular junctions from the lower limbs upward to the respiratory muscles, leaving the victim's mind lucid until the very end."
+    },
+    fr: {
+      name: "Coniine (Le poison de la Ciguë)",
+      formula: "C₈H₁₇N — Alcaloïde de Conium maculatum",
+      categoryLabel: "Toxine Botanique",
+      synthesis: "Extrait historiquement par broyage et macération des graines vertes et des feuilles de la grande ciguë, selon la préparation codifiée par les magistrats de l'Athènes antique.",
+      story: "Le poison d'État de la Grèce antique, célèbre pour l'exécution de Socrate en 399 av. J.-C. Il agit en bloquant progressivement les jonctions neuromusculaires des membres inférieurs jusqu'aux muscles respiratoires, laissant l'esprit lucide jusqu'au dernier instant."
+    }
+  },
+  {
+    id: 4,
+    category: "pigmento",
+    color: "#1034A6",
+    it: {
+      name: "Blu Egizio",
+      formula: "CaCuSi₄O₁₀ — Silicato di rame e calcio",
+      categoryLabel: "Pigmento Sintetico Antico",
+      synthesis: "Considerato il primo pigmento sintetico della storia (~3000 a.C.). Prodotto riscaldando a circa 850-900°C sabbia quarzosa, calcare, minerali di rame e natron come fondente.",
+      story: "Associato dagli Egizi al cielo e alla rigenerazione divina. La ricetta andò completamente perduta dopo la caduta dell'Impero Romano e fu riscoperta dai chimici moderni solo nell'Ottocento analizzando i reperti di Pompei."
+    },
+    en: {
+      name: "Egyptian Blue",
+      formula: "CaCuSi₄O₁₀ — Calcium copper silicate",
+      categoryLabel: "Ancient Synthetic Pigment",
+      synthesis: "Considered humanity's first synthetic pigment (~3000 BC). Produced by heating quartz sand, limestone, copper minerals, and natron flux at roughly 850–900°C.",
+      story: "Associated by ancient Egyptians with the heavens and divine regeneration. Its exact formula was lost after the fall of the Roman Empire and was only rediscovered by modern chemists in the 19th century while analyzing artifacts from Pompeii."
+    },
+    fr: {
+      name: "Bleu Égyptien",
+      formula: "CaCuSi₄O₁₀ — Silicate de cuivre et de calcium",
+      categoryLabel: "Pigment Synthétique Antique",
+      synthesis: "Considéré comme le premier pigment synthétique de l'histoire (~3000 av. J.-C.). Produit en chauffant à environ 850-900 °C du sable quartzeux, du calcaire, des minerais de cuivre et du natron comme fondant.",
+      story: "Associé par les Égyptiens au ciel et à la régénération divine. Sa recette fut totalement perdue après la chute de l'Empire romain et ne fut redécouverte par les chimistes modernes qu'au XIXe siècle lors de l'analyse des vestiges de Pompéi."
+    }
+  },
+  {
+    id: 5,
+    category: "veleno",
+    color: "#94a3b8",
+    it: {
+      name: "Acqua Tofana",
+      formula: "Soluzione acquosa di As₂O₃, piombo e belladonna",
+      categoryLabel: "Veleno Clandestino del '600",
+      synthesis: "Miscela limpida e insapore messa a punto nel XVII secolo tra Palermo e Roma dall'alchimista clandestina Giulia Tofana.",
+      story: "Venduta segretamente alle donne intrappolate in matrimoni violenti mascherata da cosmetico devozionale ('Manna di San Nicola'). Bastavano poche gocce nel vino per provocare un deperimento lento e progressivo nell'arco di settimane, indistinguibile da una malattia naturale."
+    },
+    en: {
+      name: "Aqua Tofana",
+      formula: "Aqueous solution of As₂O₃, lead, and belladonna",
+      categoryLabel: "17th-Century Clandestine Poison",
+      synthesis: "A clear, tasteless concoction formulated in 17th-century Palermo and Rome by the clandestine apothecary Giulia Tofana.",
+      story: "Secretly sold to women trapped in abusive marriages disguised as a devotional cosmetic ('Manna of Saint Nicholas'). Just a few drops in wine caused a slow, progressive decline over several weeks, indistinguishable from natural illness."
+    },
+    fr: {
+      name: "Aqua Tofana",
+      formula: "Solution aqueuse d'As₂O₃, de plomb et de belladone",
+      categoryLabel: "Poison Clandestin du XVIIe siècle",
+      synthesis: "Mixture limpide et insipide mise au point au XVIIe siècle entre Palerme et Rome par l'apothicaire clandestine Giulia Tofana.",
+      story: "Vendue secrètement aux femmes piégées dans des mariages violents sous l'apparence d'un cosmétique de dévotion (« Manne de Saint-Nicolas »). Quelques gouttes dans le vin suffisaient à provoquer un dépérissement lent sur plusieurs semaines, indiscernable d'une maladie naturelle."
+    }
+  },
+  {
+    id: 6,
+    category: "pigmento",
+    color: "#50C878",
+    it: {
+      name: "Verde di Schweinfurt (Verde di Parigi)",
+      formula: "Cu(C₂H₃O₂)₂·3Cu(AsO₂)₂ — Acetoarsenito di rame",
+      categoryLabel: "Pigmento Tossico dell'800",
+      synthesis: "Sintetizzato nel 1814 combinando acetato di rame e triossido di arsenico per ottenere un verde smeraldo brillante e resistente alla luce.",
+      story: "Divenne il colore di moda nell'Ottocento per abiti da sera e carte da parati. Nelle stanze umide, alcune muffe metabolizzavano il pigmento rilasciando gas tossici di arsina: questa reazione è una delle ipotesi più accreditate per l'avvelenamento cronico di Napoleone a Sant'Elena."
+    },
+    en: {
+      name: "Schweinfurt Green (Paris Green)",
+      formula: "Cu(C₂H₃O₂)₂·3Cu(AsO₂)₂ — Copper(II) acetate triarsenite",
+      categoryLabel: "19th-Century Toxic Pigment",
+      synthesis: "Synthesized in 1814 by combining copper acetate and arsenic trioxide to achieve a brilliant, lightfast emerald green.",
+      story: "Became the fashionable color of the 19th century for evening gowns and wallpapers. In damp rooms, household molds metabolized the pigment and released toxic arsine gas—a mechanism widely studied in connection with Napoleon's chronic arsenic exposure on Saint Helena."
+    },
+    fr: {
+      name: "Vert de Schweinfurt (Vert de Paris)",
+      formula: "Cu(C₂H₃O₂)₂·3Cu(AsO₂)₂ — Acéto-arsénite de cuivre",
+      categoryLabel: "Pigment Toxique du XIXe siècle",
+      synthesis: "Synthétisé en 1814 en combinant de l'acétate de cuivre et du trioxyde d'arsenic pour obtenir un vert émeraude éclatant et résistant à la lumière.",
+      story: "Devint la couleur à la mode au XIXe siècle pour les robes de soirée et les papiers peints. Dans les pièces humides, certaines moisissures métabolisaient le pigment en libérant des gaz toxiques d'arsine : une réaction souvent évoquée pour expliquer l'intoxication chronique de Napoléon à Sainte-Hélène."
+    }
+  }
+];
+
+let currentLang = 'it';
+let currentFilter = 'all';
+let selectedId = 1;
+
+const listContainer = document.getElementById('compoundList');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const langBtns = document.querySelectorAll('.lang-btn');
+
+function updateInterfaceLanguage() {
+  const t = uiStrings[currentLang];
+  document.documentElement.lang = currentLang;
+  document.title = t.pageTitle;
+  document.getElementById('uiTitle').textContent = t.title;
+  document.getElementById('uiSubtitle').textContent = t.subtitle;
+  document.getElementById('filterAll').textContent = t.filterAll;
+  document.getElementById('filterPoison').textContent = t.filterPoison;
+  document.getElementById('filterPigment').textContent = t.filterPigment;
+  document.getElementById('lblSynthesis').textContent = t.lblSynthesis;
+  document.getElementById('lblStory').textContent = t.lblStory;
+}
+
+function renderList() {
+  listContainer.innerHTML = '';
+  const filtered = currentFilter === 'all' 
+    ? database 
+    : database.filter(item => item.category === currentFilter);
+
+  // Se l'elemento attualmente selezionato non rientra nel filtro, seleziona il primo disponibile
+  if (filtered.length > 0 && !filtered.some(item => item.id === selectedId)) {
+    selectedId = filtered[0].id;
+  }
+
+  filtered.forEach(item => {
+    const localized = item[currentLang];
+    const div = document.createElement('div');
+    div.className = `compound-item ${item.id === selectedId ? 'active' : ''}`;
+    div.innerHTML = `
+      <div class="color-swatch" style="background:${item.color}"></div>
+      <div class="compound-info">
+        <h3>${localized.name}</h3>
+        <span>${localized.categoryLabel}</span>
+      </div>
+    `;
+    div.addEventListener('click', () => {
+      selectedId = item.id;
+      document.querySelectorAll('.compound-item').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      showDetails(item);
+    });
+    listContainer.appendChild(div);
+  });
+
+  const currentItem = database.find(item => item.id === selectedId);
+  if (currentItem) {
+    showDetails(currentItem);
+  }
+}
+
+function showDetails(item) {
+  const localized = item[currentLang];
+  document.getElementById('detName').textContent = localized.name;
+  document.getElementById('detFormula').textContent = localized.formula;
+  document.getElementById('detEpoch').textContent = localized.categoryLabel;
+  document.getElementById('detSynthesis').textContent = localized.synthesis;
+  document.getElementById('detStory').textContent = localized.story;
+}
+
+// Event listener per i filtri categoria
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderList();
+  });
+});
+
+// Event listener per il cambio lingua
+langBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    langBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLang = btn.dataset.lang;
+    updateInterfaceLanguage();
+    renderList();
+  });
+});
+
+// Avvio iniziale
+updateInterfaceLanguage();
+renderList();
+</script>
+
+</body>
+</html>
